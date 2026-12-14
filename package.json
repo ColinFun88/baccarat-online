@@ -1,0 +1,1 @@
+{"description":"百家樂練習連線版（Render 免費版獨立部署，零外部依賴）","engines":{"node":">=18"},"main":"server.js","name":"baccarat-render","scripts":{"start":"node server.js","test":"node test.mjs"},"version":"1.0.0"}
