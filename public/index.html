@@ -4,9 +4,9 @@
 <title>百家樂練習連線版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#06231a;color:#f5ecd7;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
-#stage{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,#0d5c40,#07382a 60%,#04231a)}
-@media (orientation:portrait){#stage{width:100vh;height:100vw;left:50%;top:50%;inset:auto;transform:translate(-50%,-50%) rotate(90deg)}}
+html,body{margin:0;height:100%;background:#06231a;color:#f5ecd7;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;position:fixed;inset:0}
+#stage{position:absolute;left:0;top:0;transform-origin:center center;background:radial-gradient(ellipse at 50% 35%,#0d5c40,#07382a 60%,#04231a)}
+#fsBtn{padding:7px 10px;color:#f5ecd7;font-size:14px;white-space:nowrap}
 button{font-family:inherit;cursor:pointer}
 .glass{background:rgba(10,30,24,.72);backdrop-filter:blur(10px);border:1px solid rgba(212,175,55,.45);border-radius:12px}
 /* 大廳 */
@@ -77,8 +77,10 @@ button{font-family:inherit;cursor:pointer}
 #chatLog{height:180px;overflow:auto;font-size:13px;margin-bottom:8px}
 #chatLog div{margin:3px 0}
 #toast{position:absolute;top:52px;left:50%;transform:translateX(-50%);padding:8px 16px;z-index:60;display:none;font-size:14px}
-@media (max-height:430px){#cards{height:96px}.card{width:44px;height:62px;font-size:17px}.cardrow{min-height:62px}
- #status{top:146px}#zones,#road{top:172px}.zone .zn{font-size:12px}}
+#stage.compact #cards{height:96px}#stage.compact .card{width:44px;height:62px;font-size:17px}#stage.compact .cardrow{min-height:62px}
+#stage.compact #status{top:146px}#stage.compact #zones,#stage.compact #road{top:172px}#stage.compact .zone .zn{font-size:12px}
+#stage.compact #lobby .box{padding:14px 20px}#stage.compact #lobby h1{font-size:21px}
+#stage.compact #lobby input,#stage.compact #lobby select{padding:8px}#stage.compact .bigbtn,#stage.compact .ghostbtn{padding:10px}
 </style></head><body>
 <div id="stage">
   <div id="lobby"><div class="box glass">
@@ -89,6 +91,7 @@ button{font-family:inherit;cursor:pointer}
     <button class="bigbtn" onclick="createRoom()">開房間（產生邀請碼）</button>
     <div class="row"><input id="joinCode" placeholder="輸入 6 位邀請碼" inputmode="numeric" maxlength="6">
     <button class="ghostbtn" style="margin-top:6px" onclick="joinRoom()">加入房間</button></div>
+    <button class="ghostbtn" onclick="goFullscreen()">⛶ 全螢幕橫式</button>
     <p id="lobbyMsg" style="color:#ffb3b3"></p>
   </div></div>
 
@@ -97,6 +100,7 @@ button{font-family:inherit;cursor:pointer}
       <div id="plaque" class="glass">—</div>
       <div id="seats"></div>
       <button id="balanceBtn" class="glass" onclick="openPanel('topupPanel')">餘額 0</button>
+      <button id="fsBtn" class="glass" onclick="goFullscreen()">⛶</button>
       <button id="menuBtn" class="glass" onclick="openPanel('menuPanel')">選單</button>
     </div>
     <div id="cards">
@@ -148,6 +152,36 @@ const CHIPS=[[10,'#2471a3'],[50,'#229954'],[100,'#111'],[500,'#7d3c98'],[1000,'#
 let code=localStorage.getItem('bac-code'), token=localStorage.getItem('bac-token');
 let S=null, selChip=100, lastPhase='';
 const $=id=>document.getElementById(id);
+// 舞台尺寸：以 visualViewport 實際可見範圍為準（避開手機網址列造成的 100vh 偏差）
+function fitStage(){
+  const vv=window.visualViewport;
+  const w=vv?vv.width:window.innerWidth, h=vv?vv.height:window.innerHeight;
+  const ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0;
+  const st=$('stage'); if(!st)return;
+  if(h>w){ // 直式：強制橫式，舞台長邊貼齊螢幕高、短邊貼齊螢幕寬，中心對齊可見範圍中心
+    st.style.width=h+'px'; st.style.height=w+'px';
+    st.style.left=(ox+w/2)+'px'; st.style.top=(oy+h/2)+'px';
+    st.style.transform='translate(-50%,-50%) rotate(90deg)';
+    st.classList.toggle('compact',w<=430);
+  }else{ // 橫式：正常滿版
+    st.style.width=w+'px'; st.style.height=h+'px';
+    st.style.left=ox+'px'; st.style.top=oy+'px';
+    st.style.transform='none';
+    st.classList.toggle('compact',h<=430);
+  }
+}
+function fitSoon(){fitStage();setTimeout(fitStage,60);setTimeout(fitStage,300);}
+window.addEventListener('resize',fitStage);
+window.addEventListener('orientationchange',fitSoon);
+document.addEventListener('fullscreenchange',fitSoon);
+if(window.visualViewport){visualViewport.addEventListener('resize',fitStage);visualViewport.addEventListener('scroll',fitStage);}
+async function goFullscreen(){
+  try{await document.documentElement.requestFullscreen({navigationUI:'hide'});}catch(e){
+    try{await document.documentElement.requestFullscreen();}catch(e2){}}
+  try{await screen.orientation.lock('landscape');}catch(e){/* 不支援時退回強制橫式 */}
+  fitSoon();
+}
+fitStage();
 const fmt=n=>Math.round(n).toLocaleString();
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600);}
 async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},
