@@ -6,15 +6,17 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#04150f;color:#f5ecd7;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;position:fixed;inset:0}
 #stage{position:absolute;left:0;top:0;transform-origin:center center;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 0%,#0d2f22,#020f0a 78%)}
+#tableFelt{position:absolute;left:-4%;right:9%;top:-34%;bottom:3%;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;
  background:
-  radial-gradient(ellipse 75% 58% at 50% 38%,rgba(255,236,180,.16),transparent 60%),
-  radial-gradient(ellipse at 50% 34%,#0e6b47 0%,#084c33 45%,#053324 72%,#03241a 100%)}
+  radial-gradient(ellipse 62% 46% at 50% 42%,rgba(255,238,190,.20),transparent 62%),
+  radial-gradient(ellipse at 50% 36%,#12805a 0%,#0a5c3e 42%,#06402b 72%,#042e1f 100%);
+ box-shadow:inset 0 0 0 3px rgba(232,201,106,.9),inset 0 0 0 16px #54371c,inset 0 0 0 20px rgba(212,175,55,.6),0 18px 50px rgba(0,0,0,.6),
+  inset 0 26px 60px rgba(0,0,0,.55),inset 0 -30px 70px rgba(0,0,0,.5)}
 #stage:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
  background:repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 2px,transparent 2px 4px),
             repeating-linear-gradient(90deg,rgba(0,0,0,.03) 0 2px,transparent 2px 4px)}
-#rail{position:absolute;inset:6px;border:10px solid transparent;border-radius:46% 46% 40px 40px/90px 90px 40px 40px;
- border-image:linear-gradient(#6b4423,#3d2513 55%,#5a3a1e) 1;pointer-events:none;opacity:.9;
- box-shadow:inset 0 0 0 2px rgba(212,175,55,.55),inset 0 14px 30px rgba(0,0,0,.45)}
+#rail{display:none}
 button{font-family:inherit;cursor:pointer}
 .glass{background:rgba(8,28,21,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
  border:1px solid rgba(212,175,55,.45);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
@@ -29,12 +31,17 @@ button{font-family:inherit;cursor:pointer}
 .bigbtn{padding:13px;border:none;border-radius:10px;background:linear-gradient(#f0d47c,#b8912f);color:#231a04;font-size:17px;font-weight:800;width:100%;margin-top:8px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
 .ghostbtn{padding:12px;border:1px solid #d4af37;border-radius:10px;background:rgba(10,40,29,.5);color:#e8c96a;font-size:15px;width:100%;margin-top:8px}
 /* 頂列 */
-#topbar{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;gap:7px;padding:4px 10px;z-index:12}
+#topbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:flex-start;gap:7px;padding:5px 10px;z-index:12}
+#topbar .spacer{flex:1}
 #plaque{font-size:11.5px;padding:5px 9px;white-space:nowrap;line-height:1.35}
-#seats{flex:1;display:flex;gap:6px;justify-content:center;overflow:hidden;min-width:0}
-.seat{font-size:11px;padding:3px 8px;text-align:center;min-width:76px;max-width:138px;position:relative;transition:box-shadow .3s}
+#seats{position:absolute;inset:0;z-index:11;pointer-events:none}
+.seat{position:absolute;width:104px;font-size:11px;padding:4px 7px 4px 30px;text-align:left;transition:box-shadow .3s;
+ background:rgba(6,26,19,.88);border:1px solid rgba(212,175,55,.55);border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.seat .ava{position:absolute;left:5px;top:50%;transform:translateY(-50%);width:21px;height:21px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#ffe9a8,#b8912f);color:#231a04;font-weight:900;font-size:11px;
+ display:flex;align-items:center;justify-content:center;border:1.5px solid #ffe27a}
 .seat .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seat.me{border-color:#ffe27a;box-shadow:0 0 10px rgba(255,226,122,.55)}
+.seat.me{border-color:#ffe27a;box-shadow:0 0 12px rgba(255,226,122,.7);width:118px}
 .seat.glow{box-shadow:0 0 18px 4px rgba(255,215,90,.85);border-color:#ffe27a}
 .seat .bal{color:#ffe27a;font-weight:700}.seat .bt{color:#9fd8ff;font-size:10px;min-height:12px;white-space:nowrap;overflow:hidden}
 .seat .mood{font-size:9.5px;padding:0 5px;border-radius:7px;background:#0007;color:#ffd98a;margin-left:3px}
@@ -43,26 +50,29 @@ button{font-family:inherit;cursor:pointer}
 #balanceBtn{font-size:15px;font-weight:800;color:#ffe27a;padding:7px 12px;white-space:nowrap}
 #fsBtn,#menuBtn{padding:7px 11px;color:#f5ecd7;font-size:14px;white-space:nowrap}
 /* 荷官區 */
-#dealer{position:absolute;top:44px;left:0;right:0;height:126px;z-index:6;pointer-events:none}
-#tray{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:150px;height:34px;border-radius:8px;
+#dealer{position:absolute;top:34px;left:0;right:0;height:150px;z-index:6;pointer-events:none}
+#dealerFigure{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:168px;height:104px;
+ filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+#tray{position:absolute;left:50%;top:74px;transform:translateX(-50%);width:150px;height:34px;border-radius:8px;
  background:linear-gradient(#2b2b30,#101014);border:2px solid #c9a227;box-shadow:0 4px 10px #000a,inset 0 0 12px #000;
  display:flex;align-items:center;justify-content:center;gap:3px}
 #tray i{width:17px;height:17px;border-radius:50%;border:2px dashed #fff8;display:block}
-#shoeBox{position:absolute;right:16%;top:6px;width:52px;height:30px;border-radius:5px;transform:rotate(-8deg);
+#shoeBox{position:absolute;right:23%;top:64px;width:52px;height:30px;border-radius:5px;transform:rotate(-8deg);
  background:linear-gradient(135deg,rgba(200,220,230,.5),rgba(90,110,120,.55));border:1.5px solid #d8c98a;box-shadow:0 3px 8px #0009}
 #shoeBox:after{content:"";position:absolute;left:5px;top:5px;width:30px;height:19px;border-radius:3px;
  background:repeating-linear-gradient(45deg,#7b1e2b 0 5px,#5d1420 5px 10px)}
-#discard{position:absolute;left:16%;top:8px;width:44px;height:28px;border-radius:5px;transform:rotate(6deg);
+#discard{position:absolute;left:23%;top:66px;width:44px;height:28px;border-radius:5px;transform:rotate(6deg);
  background:rgba(0,0,0,.35);border:1.5px solid rgba(216,201,138,.7)}
-#armSvg{position:absolute;left:50%;top:-6px;transform:translateX(-8%);width:300px;height:150px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+#armSvg{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:308px;height:132px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 /* 牌面 */
-#cards{position:absolute;top:82px;left:0;right:0;height:104px;display:flex;justify-content:center;gap:15%;z-index:7}
+#cards{position:absolute;top:96px;left:0;right:112px;height:96px;display:flex;justify-content:center;gap:13%;z-index:7}
+#cards.noroad{right:0}
 .hand{text-align:center;transition:filter .4s,opacity .4s}
 .hand.dim{filter:brightness(.55) saturate(.6)}
 .hand .lbl{font-size:13px;font-weight:800;letter-spacing:3px;text-shadow:0 1px 4px #000}
 .hand .pts{font-size:12px;background:#000a;border:1px solid #d4af3788;border-radius:9px;padding:1px 8px;margin-left:6px;color:#ffe27a;letter-spacing:0}
-.cardrow{display:flex;gap:5px;justify-content:center;margin-top:4px;min-height:78px}
-.card{width:55px;height:78px;border-radius:7px;color:#141414;position:relative;
+.cardrow{display:flex;gap:5px;justify-content:center;margin-top:3px;min-height:70px}
+.card{width:50px;height:70px;border-radius:7px;color:#141414;position:relative;
  background:linear-gradient(150deg,#ffffff,#f2eee2 70%,#ddd6c4);
  display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px;
  box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 0 0 1px #0002}
@@ -77,31 +87,33 @@ button{font-family:inherit;cursor:pointer}
 @keyframes flipin{0%{transform:rotateY(90deg) scale(1.06)}100%{transform:rotateY(0)}}
 @keyframes dealin{0%{transform:translate(120px,-70px) rotate(14deg);opacity:.4}100%{transform:none;opacity:1}}
 .hand.winhalo .card{box-shadow:0 0 0 2px #ffe27a,0 0 20px 4px rgba(255,215,90,.75)}
-#status{position:absolute;top:188px;left:0;right:0;text-align:center;font-size:15px;font-weight:800;color:#ffe27a;
+#status{position:absolute;top:196px;left:0;right:112px;left:0;right:0;text-align:center;font-size:14.5px;font-weight:800;color:#ffe27a;
  text-shadow:0 1px 5px #000;z-index:8;pointer-events:none}
-/* 下注區 */
-#zones{position:absolute;left:12px;right:122px;top:214px;bottom:66px;max-height:348px;display:grid;gap:5px;z-index:5;
- grid-template-columns:repeat(7,1fr);grid-template-rows:.92fr 1.18fr}
-#zones.noroad{right:12px}
-.zone{border:1.5px solid rgba(232,201,106,.7);background:radial-gradient(ellipse at 50% 30%,rgba(20,90,64,.75),rgba(5,42,30,.78));
- display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:2px;cursor:pointer;min-height:0;
- border-radius:46% 46% 14px 14px/34px 34px 14px 14px;transition:box-shadow .3s,filter .3s;overflow:hidden}
-.zone:active{filter:brightness(1.35)}
-.zone.drophover{box-shadow:inset 0 0 0 3px #ffe27a,0 0 16px rgba(255,226,122,.8)}
-.zone .zn{font-size:14.5px;font-weight:800;letter-spacing:1px;text-align:center;line-height:1.15;text-shadow:0 1px 3px #000}
-.zone .zo{font-size:10px;opacity:.88}
-.zone .za{font-size:13.5px;font-weight:800;color:#ffe27a;min-height:17px;text-shadow:0 1px 3px #000}
-.zone .zo2{font-size:10px;color:#9fd8ff;min-height:12px}
-.zone .stack{position:absolute;right:4px;bottom:3px;display:flex;flex-direction:column-reverse;align-items:center}
-.zone .stack i{width:16px;height:7px;border-radius:50%;border:1.5px dashed #fff9;margin-top:-4px;box-shadow:0 1px 2px #000}
-.zone.main-b{background:radial-gradient(ellipse at 50% 30%,rgba(165,35,48,.82),rgba(95,14,24,.85))}
-.zone.main-p{background:radial-gradient(ellipse at 50% 30%,rgba(35,85,175,.82),rgba(16,45,105,.85))}
-.zone.main-t{background:radial-gradient(ellipse at 50% 30%,rgba(20,130,75,.82),rgba(8,80,45,.85))}
-.zone.main-b .zn,.zone.main-p .zn{font-size:21px}
-.zone.won{box-shadow:inset 0 0 0 2.5px #ffe27a,0 0 18px rgba(255,215,90,.85)}
-.zone.lost{filter:brightness(.6) saturate(.6)}
+/* 下注區：同心弧段（JS layoutZones 依舞台尺寸定位，clip-path 判定落點） */
+#zones{position:absolute;inset:0;z-index:5;pointer-events:none}
+.zone{position:absolute;pointer-events:auto;cursor:pointer;
+ border:none;background:radial-gradient(ellipse at 50% 20%,rgba(30,128,88,.72),rgba(8,58,40,.78));
+ box-shadow:inset 0 0 0 1.5px rgba(232,201,106,.85);transition:filter .3s}
+.zone:active{filter:brightness(1.4)}
+.zone.drophover{filter:brightness(1.55);box-shadow:inset 0 0 0 3px #ffe27a}
+.zone .zlabel{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:max-content;max-width:120px}
+.zone .zn{font-size:14px;font-weight:800;letter-spacing:1px;line-height:1.12;color:#fff7e0;text-shadow:0 1px 3px #000}
+.zone .zo{font-size:9.5px;color:#f0d98c;text-shadow:0 1px 2px #000}
+.zone .za{display:inline-block;font-size:12.5px;font-weight:900;color:#231a04;background:linear-gradient(#ffeeb0,#d4af37);
+ border-radius:8px;padding:0 7px;margin-top:1px;min-height:0}
+.zone .za:empty{display:none}
+.zone .zo2{font-size:9.5px;color:#bcdcff;text-shadow:0 1px 2px #000;min-height:0}
+.zone .stack{position:absolute;transform:translate(-50%,0);display:flex;flex-direction:column-reverse;align-items:center;pointer-events:none}
+.zone .stack i{width:17px;height:7px;border-radius:50%;border:1.5px dashed #fff9;margin-top:-4px;box-shadow:0 1px 2px #000}
+.zone.main-b{background:radial-gradient(ellipse at 50% 15%,rgba(190,45,58,.88),rgba(110,16,28,.9))}
+.zone.main-p{background:radial-gradient(ellipse at 50% 15%,rgba(45,100,195,.88),rgba(18,52,120,.9))}
+.zone.main-t{background:radial-gradient(ellipse at 50% 15%,rgba(36,175,102,.92),rgba(12,105,60,.92))}
+.zone.main-b .zn,.zone.main-p .zn{font-size:20px;letter-spacing:4px}
+.zone.main-t .zn{font-size:17px;letter-spacing:4px}
+.zone.won{filter:brightness(1.5);box-shadow:inset 0 0 0 3px #ffe27a}
+.zone.lost{filter:brightness(.55) saturate(.6)}
 /* 迷你路單 */
-#road{position:absolute;right:10px;top:214px;bottom:66px;max-height:348px;width:104px;padding:6px;font-size:10.5px;overflow:hidden;z-index:5;cursor:pointer}
+#road{position:absolute;right:6px;top:auto;height:178px;bottom:64px;width:102px;padding:6px;font-size:10.5px;overflow:hidden;z-index:9;cursor:pointer;background:rgba(6,26,19,.9)}
 #road h4{margin:0 0 3px;font-size:11px;color:#e8c96a;text-align:center}
 #bigroad{display:grid;grid-template-rows:repeat(6,1fr);grid-auto-flow:column;gap:1.5px;justify-content:end;min-height:78px}
 .brc{width:12px;height:12px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;
@@ -111,11 +123,16 @@ button{font-family:inherit;cursor:pointer}
 #askRoad{display:flex;gap:8px;justify-content:center;margin-top:4px;font-size:10px}
 #askRoad b{font-size:12px}
 /* 底列 */
-#bottom{position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;align-items:center;gap:6px;padding:5px 10px;z-index:12}
+#bottom{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;gap:6px;padding:4px 10px;z-index:12;
+ background:linear-gradient(transparent,rgba(3,20,14,.88) 45%);border:none;box-shadow:none;backdrop-filter:none}
+#midBtns{position:absolute;left:59%;transform:translateX(-50%);display:flex;gap:6px}
 #chips{display:flex;gap:6px}
-.chip{width:47px;height:47px;border-radius:50%;border:3px dashed #fffd;font-weight:800;font-size:12px;color:#fff;flex:none;
- box-shadow:0 3px 7px rgba(0,0,0,.6),inset 0 -4px 7px rgba(0,0,0,.45),inset 0 3px 5px rgba(255,255,255,.35);touch-action:none}
-.chip.sel{outline:3px solid #ffe27a;transform:translateY(-6px)}
+.chip{width:45px;height:45px;border-radius:50%;border:3px dashed #fffd;font-weight:800;font-size:12px;color:#fff;flex:none;
+ box-shadow:0 3px 7px rgba(0,0,0,.6),inset 0 -4px 7px rgba(0,0,0,.45),inset 0 3px 5px rgba(255,255,255,.35);touch-action:none;
+ transform:translateY(var(--arc,0px))}
+#chips .chip:nth-child(1){--arc:7px}#chips .chip:nth-child(2){--arc:2px}#chips .chip:nth-child(3){--arc:0px}
+#chips .chip:nth-child(4){--arc:0px}#chips .chip:nth-child(5){--arc:2px}#chips .chip:nth-child(6){--arc:7px}
+.chip.sel{outline:3px solid #ffe27a;transform:translateY(calc(var(--arc,0px) - 9px));box-shadow:0 0 16px rgba(255,226,122,.85)}
 .act{padding:9px 11px;border-radius:9px;border:1px solid #d4af37;background:rgba(10,30,24,.82);color:#f5ecd7;font-size:13px;white-space:nowrap}
 .act.primary{background:linear-gradient(#f0d47c,#b8912f);color:#231a04;font-weight:800}
 .spacer{flex:1}
@@ -176,26 +193,31 @@ button{font-family:inherit;cursor:pointer}
 .cell.ring-b{border:2px solid #ff5b4d;color:#ffb3ab}.cell.ring-p{border:2px solid #4da3ff;color:#bcdcff}
 .cell.dot-r{background:#c0392b;color:#fff}.cell.dot-b{background:#2471a3;color:#fff}
 .cell .pairdot{position:absolute;width:5px;height:5px;border-radius:50%;top:-1px}
-#stage.compact #dealer{height:104px}
-#stage.compact #cards{top:66px;height:88px}
-#stage.compact .card{width:45px;height:64px;font-size:18px}
-#stage.compact .cardrow{min-height:64px}
-#stage.compact #status{top:156px;font-size:13.5px}
-#stage.compact #zones,#stage.compact #road{top:178px;bottom:65px}
-#stage.compact .zone .zn{font-size:12px}
-#stage.compact .zone.main-b .zn,#stage.compact .zone.main-p .zn{font-size:17px}
+#stage.compact #dealer{top:28px}
+#stage.compact #dealerFigure{width:128px;height:80px}
+#stage.compact #tray{top:58px;width:128px;height:28px}
+#stage.compact #cards{top:76px}
+#stage.compact .card{width:42px;height:59px;font-size:17px}
+#stage.compact .cardrow{min-height:59px}
+#stage.compact #status{top:150px;font-size:13px}
+#stage.compact .zone .zn{font-size:11.5px}
+#stage.compact .zone.main-b .zn,#stage.compact .zone.main-p .zn{font-size:16px}
+#stage.compact .seat{width:86px;font-size:9.5px;padding:3px 5px 3px 26px}
+#stage.compact .seat.me{width:96px}
+#stage.compact .chip{width:40px;height:40px;font-size:11px}
+#stage.compact .act{padding:7px 8px;font-size:12px}
+#stage.compact #bottom{gap:4px;padding:4px 7px}
 #stage.compact #banner .big{font-size:42px}
 #stage.compact #lobby .box{padding:13px 20px}
 #stage.compact #lobby h1{font-size:21px}
 #stage.compact #lobby input,#stage.compact #lobby select{padding:8px}
 #stage.compact .bigbtn,#stage.compact .ghostbtn{padding:10px}
-#stage.compact .seat{min-width:78px;padding:3px 5px}
 #stage.compact .seat .nm{font-size:10.5px}
 #stage.compact #plaque{font-size:10.5px;padding:4px 7px}
-#stage.compact #armSvg{width:240px;height:120px}
+#stage.compact #armSvg{width:236px;height:100px}
 </style></head><body>
 <div id="stage">
- <div id="rail"></div>
+ <div id="tableFelt"></div><div id="rail"></div>
  <div id="lobby"><div class="box glass">
   <h1>百家樂練習連線版</h1><p>開房邀請朋友同桌 · 每位玩家籌碼可自行調整 · 虛擬籌碼練習</p>
   <input id="nick" placeholder="你的暱稱" maxlength="12">
@@ -211,13 +233,28 @@ button{font-family:inherit;cursor:pointer}
  <div id="game" style="display:none">
   <div id="topbar">
    <div id="plaque" class="glass">—</div>
-   <div id="seats"></div>
+   <div class="spacer"></div>
    <button id="balanceBtn" class="glass" onclick="openPanel('topupPanel')">餘額 0</button>
    <button id="fsBtn" class="glass" onclick="goFullscreen()">⛶</button>
    <button id="menuBtn" class="glass" onclick="openPanel('menuPanel')">選單</button>
   </div>
+  <div id="seats"></div>
   <div id="dealer">
-   <div id="discard"></div>
+<svg id="dealerFigure" viewBox="0 0 190 118">
+   <defs><linearGradient id="suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34343e"/><stop offset="1" stop-color="#141419"/></linearGradient>
+   <linearGradient id="skinF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2c49b"/><stop offset="1" stop-color="#d99a6c"/></linearGradient></defs>
+   <path d="M28 118 L42 66 Q95 44 148 66 L162 118 Z" fill="url(#suit)"/>
+   <path d="M78 58 L95 92 L112 58 L104 54 L95 62 L86 54 Z" fill="#f5f0e2"/>
+   <path d="M84 60 L95 66 L106 60 L106 70 L95 75 L84 70 Z" fill="#8a2434"/>
+   <rect x="86" y="38" width="18" height="18" rx="6" fill="url(#skinF)"/>
+   <ellipse cx="95" cy="28" rx="21" ry="24" fill="url(#skinF)"/>
+   <path d="M74 26 Q74 2 95 2 Q116 2 116 26 Q116 14 104 12 Q88 10 80 16 Q74 20 74 26Z" fill="#2a2019"/>
+   <circle cx="87" cy="29" r="2.1" fill="#241a12"/><circle cx="103" cy="29" r="2.1" fill="#241a12"/>
+   <path d="M88 41 Q95 45 102 41" stroke="#a96b45" stroke-width="2" fill="none" stroke-linecap="round"/>
+   <path d="M42 66 Q30 92 34 118 L52 118 Q50 88 58 70Z" fill="url(#suit)"/>
+   <path d="M148 66 Q160 92 156 118 L138 118 Q140 88 132 70Z" fill="url(#suit)"/>
+  </svg>
+     <div id="discard"></div>
    <div id="tray"></div>
    <div id="shoeBox"></div>
    <svg id="armSvg" viewBox="0 0 300 150"></svg>
@@ -236,8 +273,8 @@ button{font-family:inherit;cursor:pointer}
    <button class="act" onclick="act('double')">加倍</button>
    <button class="act" onclick="act('repeat')">重複</button>
    <div class="spacer"></div>
-   <button class="act" onclick="showCheck()">檢查本局</button>
-   <button class="act" onclick="showReview()">覆盤本局</button>
+   <div id="midBtns"><button class="act" onclick="showCheck()">檢查本局</button>
+   <button class="act" onclick="showReview()">覆盤本局</button></div>
    <button class="act primary" id="dealBtn" onclick="act('deal')">發牌</button>
    <button class="act primary" id="nextBtn" style="display:none" onclick="act('next')">下一局</button>
   </div>
@@ -309,6 +346,7 @@ function fitStage(){
     st.style.transform='none';
     st.classList.toggle('compact',h<=430);
   }
+  if(window.__zonesReady)layoutZones();
 }
 function fitSoon(){fitStage();setTimeout(fitStage,60);setTimeout(fitStage,300);}
 window.addEventListener('resize',fitStage);
@@ -322,6 +360,40 @@ async function goFullscreen(){
   fitSoon();
 }
 fitStage();
+const ZONE_GEOM={ // [r內,r外,角起,角迄] 角度自垂直線，左負右正；弧心在牌桌上方
+ tie:[288,336,-25,25], banker:[336,386,-29,29], player:[386,436,-33,33],
+ ppair:[288,336,-36.5,-26], bpair:[288,336,26,36.5],
+ dragonP:[288,354,-47.5,-37.5], lucky7:[354,420,-47.5,-37.5], small:[420,486,-47.5,-37.5],
+ anypair:[288,387,-58,-48.5], perfectpair:[387,486,-58,-48.5],
+ dragonB:[288,354,37.5,47.5], supersix:[354,420,37.5,47.5], big:[420,486,37.5,47.5],
+ superlucky7:[288,486,48.5,58]};
+function layoutZones(){
+  const st=$('stage'); if(!st||!st.offsetWidth)return;
+  const W=st.offsetWidth,H=st.offsetHeight;
+  const roadW=showRoad?112:8;
+  const sx=(W-roadW-10)/838, sy=(H-52)/330;
+  const cx=(W-roadW)/2, cyTop=H*0.435;
+  const pt=(r,a)=>[cx+r*Math.sin(a*Math.PI/180)*sx, cyTop+(r*Math.cos(a*Math.PI/180)-288)*sy];
+  document.querySelectorAll('.zone').forEach(el=>{
+    const g=ZONE_GEOM[el.dataset.z]; if(!g)return;
+    const [r1,r2,a1,a2]=g, pts=[];
+    const steps=Math.max(3,Math.round(Math.abs(a2-a1)/4));
+    for(let i=0;i<=steps;i++)pts.push(pt(r2,a1+(a2-a1)*i/steps));
+    for(let i=steps;i>=0;i--)pts.push(pt(r1,a1+(a2-a1)*i/steps));
+    const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    el.style.left=x0+'px';el.style.top=y0+'px';
+    el.style.width=(x1-x0)+'px';el.style.height=(y1-y0)+'px';
+    el.style.clipPath='polygon('+pts.map(q=>((q[0]-x0)/(x1-x0)*100).toFixed(1)+'% '+((q[1]-y0)/(y1-y0)*100).toFixed(1)+'%').join(',')+')';
+    const c=pt((r1+r2)/2,(a1+a2)/2);
+    const lab=el.querySelector('.zlabel');
+    lab.style.left=(c[0]-x0)+'px'; lab.style.top=(c[1]-y0)+'px';
+    const stk=el.querySelector('.stack');
+    stk.style.left=(c[0]-x0+34)+'px'; stk.style.bottom='4px';
+  });
+  $('cards').classList.toggle('noroad',!showRoad);
+  $('status').style.right=roadW+'px';
+}
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600);}
 async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},
   body:body?JSON.stringify(body):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||'連線失敗');return j;}
@@ -345,10 +417,12 @@ const isHost=()=>S&&S.hostId===S.meId;
 // ---------- 籌碼盤裝飾 / 籌碼列 / 下注區 ----------
 $('tray').innerHTML=CHIPS.map(([v,c])=>`<i style="background:${c}"></i>`).join('');
 $('chips').innerHTML=CHIPS.map(([v,c])=>`<button class="chip ${v===selChip?'sel':''}" data-v="${v}" style="background:${c}">${v>=1000?(v/1000)+'K':v}</button>`).join('');
+window.__zonesReady=true;
 $('zones').innerHTML=ZONE_DEF.map(([z,n,o])=>{
   const cls=z==='banker'?'main-b':z==='player'?'main-p':z==='tie'?'main-t':'';
-  return `<div class="zone ${cls}" data-z="${z}"><div class="zn">${n}</div><div class="zo">${o}</div><div class="za"></div><div class="zo2"></div><div class="stack"></div></div>`;}).join('');
+  return `<div class="zone ${cls}" data-z="${z}"><div class="zlabel"><div class="zn">${n}</div><div class="zo">${o}</div><div class="za"></div><div class="zo2"></div></div><div class="stack"></div></div>`;}).join('');
 
+layoutZones();
 // 點選下注 + 拖曳下注
 let drag=null;
 $('chips').addEventListener('pointerdown',e=>{
@@ -483,9 +557,9 @@ function currentArmPose(){
   if(arm.pose==='idle')o.y+=Math.sin(performance.now()/900)*1.6;
   return o;
 }
-function drawArm(){
-  const p=currentArmPose();
-  const sx=196+p.x*0.25, sy=-14+p.y*0.2;           // 肩（畫面上方外）
+function armGroup(p){
+  const sx0=196+p.x*0.25, sy0=-14+p.y*0.2;
+  const sx=sx0, sy=sy0;
   const L1=86,L2=78;
   const a1=(90+p.sh)*Math.PI/180, a2=a1+(p.el-46)*Math.PI/180;
   const ex=sx+Math.cos(a1)*L1, ey=sy+Math.sin(a1)*L1;
@@ -503,11 +577,7 @@ function drawArm(){
     fingers+=`<path d="M${hx} ${hy} Q${mx} ${my} ${tx} ${ty}" stroke="#e8b48c" stroke-width="${6.4-Math.abs(i-1.5)}" fill="none" stroke-linecap="round"/>`;
   }
   const ta=ha-0.85, tx2=hx+Math.cos(ta)*17, ty2=hy+Math.sin(ta)*17;
-  $('armSvg').innerHTML=`
-   <defs><linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1">
-     <stop offset="0" stop-color="#2c2c34"/><stop offset="1" stop-color="#101014"/></linearGradient>
-    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
-     <stop offset="0" stop-color="#f2c49b"/><stop offset="1" stop-color="#d99a6c"/></linearGradient></defs>
+  return `
    <path d="M${sx} ${sy} L${ex} ${ey}" stroke="url(#sleeve)" stroke-width="34" stroke-linecap="round"/>
    <path d="M${ex} ${ey} L${wx} ${wy}" stroke="url(#sleeve)" stroke-width="27" stroke-linecap="round"/>
    <path d="M${wx-(wx-ex)*0.16} ${wy-(wy-ey)*0.16} L${wx} ${wy}" stroke="#f5f0e2" stroke-width="29" stroke-linecap="round"/>
@@ -515,6 +585,18 @@ function drawArm(){
      transform="rotate(${ha*180/Math.PI} ${(wx+hx)/2} ${(wy+hy)/2})"/>
    ${fingers}
    <path d="M${hx} ${hy} Q${hx+Math.cos(ta)*10} ${hy+Math.sin(ta)*10} ${tx2} ${ty2}" stroke="#e8b48c" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+}
+function drawArm(){
+  const p=currentArmPose();
+  const idleL={...POSES.idle,y:Math.sin(performance.now()/1100+2)*1.6};
+  const leftPose=(arm.pose==='sweep'||arm.pose==='push')?{...p,x:-p.x*0.7}:idleL;
+  $('armSvg').innerHTML=`
+   <defs><linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1">
+     <stop offset="0" stop-color="#2c2c34"/><stop offset="1" stop-color="#101014"/></linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+     <stop offset="0" stop-color="#f2c49b"/><stop offset="1" stop-color="#d99a6c"/></linearGradient></defs>
+   <g transform="translate(300 0) scale(-1 1)">${armGroup(leftPose)}</g>
+   <g>${armGroup(p)}</g>`;
   requestAnimationFrame(drawArm);
 }
 requestAnimationFrame(drawArm);
@@ -713,7 +795,7 @@ function roadCounts(){
 function renderMiniRoad(){
   const road=$('road');
   road.style.display=showRoad?'':'none';
-  $('zones').classList.toggle('noroad',!showRoad);
+  layoutZones();
   if(!showRoad)return;
   const {cnt,streak}=roadCounts();
   $('roadCounts').innerHTML=`莊${cnt.banker} 閒${cnt.player} 和${cnt.tie}${streak}`;
@@ -775,10 +857,15 @@ function stackHtml(amt){
 function render(){
   if(!S)return;
   $('plaque').innerHTML=`邀請碼 <b style="color:#ffe27a">${S.code}</b> · ${S.tableType==='commission'?'抽水檯':'免水檯'}<br>第${S.shoeNo}靴 第${S.round+(S.phase==='settled'?0:1)}局 · 剩${S.remaining}張 · ${esc(S.limitsLabel||'')}`;
+  const seatPos=[[0.6,13],[0.6,66],[63,13],[63,66],[16,13]];
+  let otherIdx=0;
   $('seats').innerHTML=S.players.map(p=>{const bt=Object.values(p.bets).reduce((a,b)=>a+b,0);
-    return `<div class="seat glass ${p.id===S.meId?'me':''}" data-id="${p.id}">
-    <div class="nm">${p.isHost?'👑':''}${esc(p.name.replace('（電腦）',''))}${p.online?'':'（離線）'}${p.isAI&&p.mood?`<span class="mood">${esc(p.style||'')}·${esc(p.mood)}</span>`:''}</div>
-    <div class="bal">${fmt(p.balance)}</div><div class="bt">${bt?'下注 '+fmt(bt):''}</div>
+    const nm=p.name.replace('（電腦）','');
+    const pos=p.id===S.meId?[11.5,72]:seatPos[otherIdx++%seatPos.length];
+    return `<div class="seat ${p.id===S.meId?'me':''}" data-id="${p.id}" style="left:${pos[0]}%;top:${pos[1]}%">
+    <div class="ava">${esc(nm.slice(0,1))}</div>
+    <div class="nm">${p.isHost?'👑':''}${esc(nm)}${p.online?'':'（離線）'}${p.isAI&&p.mood?`<span class="mood">${esc(p.mood)}</span>`:''}</div>
+    <div class="bal">${fmt(p.balance)}${bt?` <span class="bt">注 ${fmt(bt)}</span>`:''}</div>
     ${p.isAI&&p.talk?`<div class="talk">${esc(p.talk)}</div>`:''}</div>`;}).join('');
   if(displayBalance===null)displayBalance=me().balance;
   if(S.phase!=='settled'||settleAnimFor!==S.round)
