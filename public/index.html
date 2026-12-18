@@ -216,6 +216,7 @@ button{font-family:inherit;cursor:pointer}
 .panel{position:absolute;inset:0;background:rgba(0,0,0,.52);display:none;align-items:stretch;justify-content:flex-end;z-index:40}
 .panel.open{display:flex}
 .panel .box{width:min(570px,94%);height:100%;overflow:auto;padding:16px 18px;background:rgba(6,27,20,.97);
+ overflow-anchor:none;overscroll-behavior:contain;scroll-behavior:auto;-webkit-overflow-scrolling:touch;
  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
  border-left:1px solid #d4af37;box-shadow:-12px 0 34px rgba(0,0,0,.6);color:#f7efdb;
  animation:drawerin .28s cubic-bezier(.2,.8,.3,1) both}
@@ -230,7 +231,7 @@ button{font-family:inherit;cursor:pointer}
  border:1px solid rgba(212,175,55,.4);background:rgba(13,58,43,.88);color:#f7efdb;font-size:15px}
 .setrow{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;color:#e6cf8f}
 .setrow select{flex:1}
-#chatLog{height:190px;overflow:auto;font-size:13px;margin-bottom:8px;color:#f7efdb}
+#chatLog{height:190px;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;font-size:13px;margin-bottom:8px;color:#f7efdb}
 #chatLog div{margin:3px 0}
 #toast{position:absolute;top:46px;left:370px;transform:translateX(-50%);padding:8px 16px;z-index:60;display:none;font-size:14px;white-space:nowrap;background:rgba(5,22,16,.92)}
 .vs{display:flex;gap:10px;align-items:flex-start}.vs>div{flex:1;border:1px solid rgba(212,175,55,.4);border-radius:11px;padding:10px;background:rgba(0,0,0,.28)}
@@ -238,7 +239,7 @@ button{font-family:inherit;cursor:pointer}
 .bar{height:9px;border-radius:5px;background:linear-gradient(90deg,#d4af37,#ffe27a);min-width:2px}
 .roads5{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .roads5 h4{margin:4px 0;color:#ffe27a;font-size:13px}
-.roadgrid{display:grid;grid-template-rows:repeat(6,15px);grid-auto-flow:column;gap:1.5px;overflow-x:auto;padding-bottom:2px}
+.roadgrid{display:grid;grid-template-rows:repeat(6,15px);grid-auto-flow:column;gap:1.5px;overflow-x:auto;padding-bottom:2px;overflow-anchor:none;overscroll-behavior:contain}
 .roadgrid .cell{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:800;position:relative}
 .cell.ring-b{border:2px solid #ff5b4d;color:#ffb3ab}.cell.ring-p{border:2px solid #4da3ff;color:#bcdcff}
 .cell.dot-r{background:#c0392b;color:#fff}.cell.dot-b{background:#2471a3;color:#fff}
@@ -376,17 +377,18 @@ const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',
 let orientMode=localStorage.getItem('bac-orient')||'portrait';
 let animMode=localStorage.getItem('bac-anim')||'full';
 let stageRotated=false, stageScale=1;
-function setOrientMode(v){orientMode=v;localStorage.setItem('bac-orient',v);
+function setOrientMode(v){const _snap=snapPanelScroll();orientMode=v;localStorage.setItem('bac-orient',v);
  const a=$('orientSelLobby');if(a)a.value=v;
  if(v==='portrait')tryLockPortrait();else{try{screen.orientation.unlock();}catch(e){}}
- fitSoon();}
+ fitSoon();restorePanelScroll(_snap);}
 async function tryLockPortrait(){try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('portrait');}catch(e){}}
-function setAnimMode(v){animMode=v;localStorage.setItem('bac-anim',v);
+function setAnimMode(v){const _snap=snapPanelScroll();animMode=v;localStorage.setItem('bac-anim',v);
  document.body.classList.toggle('anim-off',v==='off');
  document.body.classList.toggle('anim-simple',v==='simple');
  const a=$('animSelLobby');if(a)a.value=v;
- if(v==='off')setCam('wide',true);}
+ if(v==='off')setCam('wide',true);restorePanelScroll(_snap);}
 function fitStage(){
+  const _snap=snapPanelScroll();
   const vv=window.visualViewport;
   const w=vv?vv.width:window.innerWidth, h=vv?vv.height:window.innerHeight;
   const ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0;
@@ -403,6 +405,7 @@ function fitStage(){
     st.style.transform='translate(-50%,-50%) scale('+stageScale+')';
     if(hint)hint.style.display=(orientMode==='portrait'&&stageScale<0.99&&!document.fullscreenElement&&w<1100)?'block':'none';
   }
+  restorePanelScroll(_snap);
 }
 function fitSoon(){fitStage();setTimeout(fitStage,60);setTimeout(fitStage,300);}
 window.addEventListener('resize',fitStage);
@@ -475,12 +478,101 @@ async function joinRoom(){try{const j=await api('/api/join',{code:$('joinCode').
   code=j.code;token=j.token;save();enter(j.state);}catch(e){$('lobbyMsg').textContent=e.message;}}
 function save(){localStorage.setItem('bac-code',code);localStorage.setItem('bac-token',token);}
 function enter(state){$('lobby').style.display='none';$('game').style.display='block';S=state;render();updateMusicStage();}
-async function act(type,extra){try{const j=await api('/api/action',{code,token,type,...extra});S=j.state;render();return true;}
-  catch(e){toast(e.message);return false;}}
-async function topup(mode,amount){await act('topup',{mode,amount});closePanels();}
-function sendChat(){const v=$('chatInput').value.trim();if(v){act('chat',{text:v});$('chatInput').value='';}}
-function openPanel(id){closePanels();$(id).classList.add('open');updateMusicStage();if(id==='menuPanel')renderMenu();
-  if(id==='topupPanel')$('topupInfo').textContent='目前餘額 '+fmt(me().balance)+'（桌上注額 '+fmt(myBetTotal())+'）';}
+// ---------- 抽屜/面板捲動保存還原 ----------
+// 同一抽屜內改值/重畫（設定、檢查、覆盤、統計、路單、聊天、加籌碼）前保存
+// scrollTop/scrollLeft、重畫後還原，不跳回最上方；切換不同抽屜或 info 分頁才回頂。
+// 滑桿拖曳/select 開啟中（holdMenu 期間或指標按住）不重建選單，拖曳不被打斷。
+function panelBox(id){const el=$(id);return el?el.querySelector('.box'):null;}
+function snapPanelScroll(){
+  const m={at:Date.now(),boxes:{},roads:[]};
+  document.querySelectorAll('.panel').forEach(p=>{
+    const b=p.querySelector('.box');
+    if(b&&p.classList.contains('open'))m.boxes[p.id]={top:b.scrollTop,left:b.scrollLeft};});
+  document.querySelectorAll('#infoBody .roadgrid').forEach(g=>m.roads.push(g.scrollLeft));
+  return m;
+}
+function restorePanelScroll(m){
+  if(!m)return;
+  const apply=second=>{
+    for(const [id,v] of Object.entries(m.boxes)){
+      const el=$(id),b=panelBox(id);
+      if(!el||!b||!el.classList.contains('open'))continue;
+      if(second&&b._userScrollAt&&b._userScrollAt>m.at)continue; // 使用者已自行捲動，不搶
+      if(Math.abs(b.scrollTop-v.top)>0.5){b._progTop=v.top;b.scrollTop=v.top;}
+      if(Math.abs(b.scrollLeft-v.left)>0.5)b.scrollLeft=v.left;
+    }
+    document.querySelectorAll('#infoBody .roadgrid').forEach((g,i)=>{
+      const v=m.roads[i]; if(v==null)return;
+      if(second&&g.scrollLeft!==0&&Math.abs(g.scrollLeft-v)>0.5)return;
+      if(Math.abs(g.scrollLeft-v)>0.5)g.scrollLeft=v;});
+  };
+  apply(false);
+  requestAnimationFrame(()=>apply(true)); // 行動瀏覽器延遲 clamp 時再還原一次
+}
+document.querySelectorAll('.panel .box').forEach(b=>{
+  b.addEventListener('scroll',()=>{
+    if(b._progTop!=null&&Math.abs(b.scrollTop-b._progTop)<1.5)return;
+    b._userScrollAt=Date.now();},{passive:true});});
+let menuPointerDown=false, menuRefreshTimer=null, lastMenuSig=null, chatStickBottom=false;
+document.addEventListener('pointerdown',e=>{
+  const t=e.target;
+  if(t&&t.closest&&t.closest('#menuPanel')&&t.closest('input,select')){
+    menuPointerDown=true;
+    holdMenu(t.type==='range'?1600:1200);
+  }},true);
+['pointerup','pointercancel'].forEach(ev=>window.addEventListener(ev,()=>{
+  if(menuPointerDown){menuPointerDown=false;holdMenu(700);}}));
+function menuSig(){ // 伺服器驅動、會影響選單標籤的欄位（音量/曲風走 syncAudioUI 就地更新，不重建）
+  if(!S)return '';
+  return JSON.stringify([S.code,S.tableType,S.limits,S.aiCount,S.allowTopup,S.hostId,
+    S.players.map(p=>[p.id,p.name,p.isAI,p.online])]);}
+function refreshMenuIfOpen(fromPoll){
+  const panel=$('menuPanel');
+  if(!panel||!panel.classList.contains('open')||!S)return;
+  const box=panelBox('menuPanel');
+  const focused=document.activeElement;
+  const blocked=menuPointerDown||Date.now()<menuHoldUntil
+    ||(box&&box._userScrollAt&&Date.now()-box._userScrollAt<700)
+    ||(fromPoll&&focused&&panel.contains(focused)&&/INPUT|SELECT/.test(focused.tagName));
+  if(blocked){
+    clearTimeout(menuRefreshTimer);
+    menuRefreshTimer=setTimeout(()=>refreshMenuIfOpen(fromPoll),500);
+    return;
+  }
+  clearTimeout(menuRefreshTimer);
+  renderMenu(); // renderMenu 內保存還原捲動
+}
+function maybeRefreshMenuFromPoll(){
+  if($('menuPanel').classList.contains('open')&&menuSig()!==lastMenuSig)
+    refreshMenuIfOpen(true);
+}
+function setInfo(title,html){ // info 抽屜換內容：同標題重畫保留捲動，換分頁回頂
+  const same=$('infoPanel').classList.contains('open')&&$('infoTitle').textContent===title;
+  const snap=same?snapPanelScroll():null;
+  $('infoTitle').textContent=title; $('infoBody').innerHTML=html;
+  openPanel('infoPanel');
+  if(same)restorePanelScroll(snap);
+  else{const b=panelBox('infoPanel'); if(b){b.scrollTop=0;b.scrollLeft=0;}}
+}
+function updateTopupInfo(){
+  if(S)$('topupInfo').textContent='目前餘額 '+fmt(me().balance)+'（桌上注額 '+fmt(myBetTotal())+'）';}
+async function act(type,extra){try{const j=await api('/api/action',{code,token,type,...extra});S=j.state;render();
+    refreshMenuIfOpen(false);updateTopupInfo();return true;}
+  catch(e){toast(e.message);refreshMenuIfOpen(false);return false;}}
+async function topup(mode,amount){await act('topup',{mode,amount});updateTopupInfo();} // 不關閉面板，可連按加籌碼
+function sendChat(){const v=$('chatInput').value.trim();
+  if(v){chatStickBottom=true;act('chat',{text:v});$('chatInput').value='';}}
+function openPanel(id){
+  const el=$(id), wasOpen=el.classList.contains('open');
+  if(!wasOpen){ // 切換/新開抽屜：回頂；同抽屜已開著不重開、不重播動畫、不動捲動
+    closePanels(); el.classList.add('open');
+    const b=el.querySelector('.box'); if(b){b.scrollTop=0;b.scrollLeft=0;}
+    if(id==='chatPanel'){const cl=$('chatLog'); if(cl)cl.scrollTop=cl.scrollHeight;}
+  }
+  updateMusicStage();
+  if(id==='menuPanel')renderMenu();
+  if(id==='topupPanel')updateTopupInfo();
+}
 function closePanels(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));updateMusicStage();}
 const me=()=>S.players.find(p=>p.id===S.meId)||{balance:0,bets:{}};
 const myBetTotal=()=>Object.values(me().bets||{}).reduce((a,b)=>a+b,0);
@@ -826,9 +918,9 @@ function brushHit(t,vel,freq){
 }
 // ---- 音量三軌控制（設定頁；localStorage 保存、各玩家獨立）----
 let menuHoldUntil=0; // 拖滑桿時暫停選單重渲染，避免滑桿被 poll 重建
-function holdMenu(){ menuHoldUntil=Date.now()+2600; }
+function holdMenu(ms){ menuHoldUntil=Math.max(menuHoldUntil,Date.now()+(ms||1600)); }
 function setAudioVol(track,pct){
-  holdMenu();
+  holdMenu(1600);
   audioPrefs[track]=Math.max(0,Math.min(100,+pct))/100;
   if(audioPrefs[track]>0)audioPrefs[track+'Mute']=false;
   saveAudioPrefs(); applyAudioPrefs(); syncAudioUI();
@@ -882,13 +974,13 @@ function syncAudioUI(){
 function audioMenuHTML(){
   const row=(tr,label)=>'<div class="audrow"><span class="audlab">'+label+'</span>'
     +'<input type="range" min="0" max="100" step="1" data-audvol="'+tr+'" value="'
-    +Math.round(audioPrefs[tr]*100)+'" onpointerdown="holdMenu()" oninput="setAudioVol(\''+tr+'\',this.value)">'
+    +Math.round(audioPrefs[tr]*100)+'" onpointerdown="holdMenu(1600)" oninput="setAudioVol(\''+tr+'\',this.value)">'
     +'<span class="audpct" data-audlab="'+tr+'">'+Math.round(audioPrefs[tr]*100)+'%</span>'
     +'<button class="act audmute" data-audmute="'+tr+'" onclick="toggleAudioMute(\''+tr+'\')">'
     +(audioPrefs[tr+'Mute']?'已靜音':'靜音')+'</button></div>';
   return '<h3 style="margin-top:14px">音樂與音效</h3>'
    +'<div class="audrow"><span class="audlab">背景音樂</span>'
-   +'<select id="audioStyleSel" style="flex:1;min-width:0" onpointerdown="holdMenu()" onchange="setAudioStyle(this.value)">'
+   +'<select id="audioStyleSel" style="flex:1;min-width:0" onpointerdown="holdMenu(1200)" onchange="setAudioStyle(this.value);this.blur()">'
    +Object.entries(AUDIO_STYLES).map(([k,v])=>'<option value="'+k+'"'
      +(audioPrefs.style===k?' selected':'')+'>'+v.name+'</option>').join('')
    +'</select><button class="act" id="audioPreviewBtn" onclick="togglePreview()">'
@@ -1267,8 +1359,7 @@ function showRoads(){
   const {cnt,streak}=roadCounts();
   const ask=askRoad(S.history);
   const dot=c=>c?`<span style="color:${c==='r'?'#ff6b5e':'#5ea8ff'}">●</span>`:'—';
-  $('infoTitle').textContent='五路路單 + 問路';
-  $('infoBody').innerHTML=`
+  setInfo('五路路單 + 問路',`
    <p style="font-size:13px;margin:2px 0 8px">莊 ${cnt.banker} · 閒 ${cnt.player} · 和 ${cnt.tie} · 對子 ${cnt.pair}${streak}
    ${ask?` · 問莊 ${ask.banker.map(dot).join('')} 問閒 ${ask.player.map(dot).join('')}`:''}</p>
    <div class="roads5">
@@ -1278,8 +1369,7 @@ function showRoads(){
     <div><h4>小路</h4><div class="roadgrid">${der(2)||'尚無'}</div></div>
     <div><h4>曱甴路</h4><div class="roadgrid">${der(3)||'尚無'}</div></div>
    </div>
-   <p style="font-size:12px;opacity:.85">路單是歷史紀錄，不改變下一局機率；機率由剩餘牌靴決定（見檢查本局）。</p>`;
-  openPanel('infoPanel');
+   <p style="font-size:12px;opacity:.85">路單是歷史紀錄，不改變下一局機率；機率由剩餘牌靴決定（見檢查本局）。</p>`);
 }
 
 // ---------- 主渲染 ----------
@@ -1302,6 +1392,7 @@ function effBets(p){
 }
 function render(){
   if(!S)return;
+  const _snap=snapPanelScroll(); // 輪詢重畫不動抽屜捲動
   // 新一局下注：電腦依序下注（呈現層分段揭示，伺服器邏輯不變）
   const betKey=S.shoeNo+'-'+S.round;
   if(S.phase==='betting'&&prevPhase&&prevPhase!=='betting'&&aiRevealKey!==betKey){
@@ -1389,7 +1480,12 @@ function render(){
       el.classList.toggle('lost',!!(row&&row.profit<0));
     }});
   renderMiniRoad();
-  $('chatLog').innerHTML=S.chat.map(m=>`<div><b>${esc(m.name)}：</b>${esc(m.text)}</div>`).join('');
+  const _cl=$('chatLog');
+  const _chatTop=_cl.scrollTop;
+  const _chatNearBottom=_cl.scrollHeight-_chatTop-_cl.clientHeight<40;
+  _cl.innerHTML=S.chat.map(m=>`<div><b>${esc(m.name)}：</b>${esc(m.text)}</div>`).join('');
+  if(chatStickBottom||_chatNearBottom){_cl.scrollTop=_cl.scrollHeight;chatStickBottom=false;}
+  else _cl.scrollTop=_chatTop;
   renderSqueeze();
   if(S.squeeze&&S.squeeze.active)setCam('squeeze');
   if(S.phase==='betting'&&prevPhase!=='betting'){
@@ -1410,6 +1506,8 @@ function render(){
   }
   updateMusicStage();
   prevPhase=S.phase; prevRound=S.round;
+  restorePanelScroll(_snap);
+  maybeRefreshMenuFromPoll();
 }
 
 // ---------- 精確枚舉（依剩餘牌靴組成，含對子/完美對子） ----------
@@ -1607,8 +1705,7 @@ function showCheck(){
   }
   const maxCount=Math.max(...S.counts,1);
   const penetration=(416-S.remaining)/416*100;
-  $('infoTitle').textContent='檢查本局';
-  $('infoBody').innerHTML=`
+  setInfo('檢查本局',`
    <div class="vs">
     <div><h4>路單派觀點（經驗判讀，不是機率）</h4><p style="font-size:13.5px">${esc(rv.text)}</p>
      <p style="font-size:12px;opacity:.85">路單是歷史紀錄，不改變下一局機率。</p></div>
@@ -1622,8 +1719,7 @@ function showCheck(){
    <table><tr><th>下注區</th><th>賠率</th><th>期望值/100</th></tr>${ZONE_DEF.map(([z,n,o])=>`<tr><td>${n}</td><td>${o}</td><td style="color:${zoneEv[z]>=0?'#7dff9a':'#ffb3a3'}">${zoneEv[z]>=0?'+':''}${(zoneEv[z]*100).toFixed(2)}</td></tr>`).join('')}</table>
    <h4 style="color:#e8c96a;margin:14px 0 4px">牌靴組成（剩 ${S.remaining} 張，滲透率 ${penetration.toFixed(1)}%）</h4>
    <table>${S.counts.map((n,v)=>`<tr><td>${v} 點</td><td style="width:55%"><div class="bar" style="width:${n/maxCount*100}%"></div></td><td>${n} 張</td></tr>`).join('')}</table>
-   <p style="font-size:12px;opacity:.85">邊注莊家優勢普遍遠高於莊閒主注；期望值為負代表長期平均每局付出的成本。</p>`;
-  openPanel('infoPanel');
+   <p style="font-size:12px;opacity:.85">邊注莊家優勢普遍遠高於莊閒主注；期望值為負代表長期平均每局付出的成本。</p>`);
 }
 function expectedForHand(h,playerId,allowCompute){
   if(!h.preCounts||!h.preRankSuit||!h.details[playerId])return null;
@@ -1642,14 +1738,13 @@ function expectedForHand(h,playerId,allowCompute){
 }
 function showReview(){
   const h=S.history[S.history.length-1];
-  $('infoTitle').textContent='覆盤本局';
-  if(!h){$('infoBody').innerHTML='<p>尚無已結算局數</p>';openPanel('infoPanel');return;}
+  if(!h){setInfo('覆盤本局','<p>尚無已結算局數</p>');return;}
   const d=h.details[S.meId]||{net:0,rows:[]};
   const exp=expectedForHand(h,S.meId);
   let cumExp=0,cumAct=0,cumN=0;
   for(const x of S.history){const e=expectedForHand(x,S.meId,x===h);
     if(e!==null){cumExp+=e;cumAct+=(x.details[S.meId]||{net:0}).net;cumN++;}}
-  $('infoBody').innerHTML=`
+  setInfo('覆盤本局',`
    <p>第 ${h.round} 局：閒 ${h.pPts} 點 vs 莊 ${h.bPts} 點 → <b>${h.winner==='tie'?'和局':h.winner==='banker'?'莊贏':'閒贏'}</b></p>
    <table><tr><th>下注區</th><th>注額</th><th>賠率</th><th>損益</th></tr>
    ${d.rows.map(r=>`<tr><td>${ZONE_NAME[r.zone]}</td><td>${fmt(r.amt)}</td><td>${r.mult}</td>
@@ -1658,14 +1753,14 @@ function showReview(){
    ${exp!==null?`<p style="font-size:13.5px">事前期望損益 <b>${exp>=0?'+':''}${fmt(exp)}</b> · 實際 <b>${d.net>=0?'+':''}${fmt(d.net)}</b>
      · 運氣殘差 <b>${d.net-exp>=0?'+':''}${fmt(d.net-exp)}</b>（實際減期望，正=比期望幸運）</p>`:''}
    ${cumN?`<p style="font-size:13px">累計 ${cumN} 局下注：期望 ${fmt(cumExp)} · 實際 ${fmt(cumAct)} · 運氣殘差 ${fmt(cumAct-cumExp)}</p>`:''}
-   <p style="font-size:12px;opacity:.85">覆盤原則：決策好壞看事前期望值，不以單局輸贏論斷；路單不改變機率。</p>`;
-  openPanel('infoPanel');
+   <p style="font-size:12px;opacity:.85">覆盤原則：決策好壞看事前期望值，不以單局輸贏論斷；路單不改變機率。</p>`);
 }
 
 // ---------- 選單 / 統計 / 成就 / 注碼法（個人向） ----------
 let template=JSON.parse(localStorage.getItem('bac-template')||'null');
 function renderMenu(){
   const h=isHost();
+  const _snap=$('menuPanel').classList.contains('open')?snapPanelScroll():null;
   $('menuBody').innerHTML=`
    <div style="font-size:14px;margin-bottom:6px">邀請碼 <b style="color:#ffe27a;font-size:20px">${S.code}</b>（朋友打開本連結輸入即可加入）</div>
    ${audioMenuHTML()}
@@ -1676,29 +1771,31 @@ function renderMenu(){
    <button class="menuitem" onclick="showAchievements()">成就</button>
    <button class="menuitem" onclick="showTemplate()">快速注碼法模板${template?'（使用中：'+esc(template.name)+'）':''}</button>
    <button class="menuitem" onclick="toggleRoad()">常駐迷你路單：${showRoad?'開':'關'}</button>
-   <div class="setrow"><span>方向</span><select onchange="setOrientMode(this.value)">
+   <div class="setrow"><span>方向</span><select onchange="setOrientMode(this.value);this.blur()">
     <option value="portrait" ${orientMode==='portrait'?'selected':''}>直式鎖定（預設）</option>
     <option value="follow" ${orientMode==='follow'?'selected':''}>跟隨旋轉</option></select></div>
-   <div class="setrow"><span>動畫</span><select onchange="setAnimMode(this.value)">
+   <div class="setrow"><span>動畫</span><select onchange="setAnimMode(this.value);this.blur()">
     <option value="full" ${animMode==='full'?'selected':''}>完整</option>
     <option value="simple" ${animMode==='simple'?'selected':''}>簡化</option>
     <option value="off" ${animMode==='off'?'selected':''}>關閉</option></select></div>
-   ${h?`<button class="menuitem" onclick="act('settings',{tableType:'${S.tableType==='commission'?'nocommission':'commission'}'});closePanels()">切換${S.tableType==='commission'?'免水':'抽水'}檯（換靴）</button>
+   ${h?`<button class="menuitem" onclick="act('settings',{tableType:'${S.tableType==='commission'?'nocommission':'commission'}'})">切換${S.tableType==='commission'?'免水':'抽水'}檯（換靴）</button>
    <div style="display:flex;gap:6px;align-items:center;margin:6px 0"><span style="font-size:14px">限紅：</span>
-    <select id="limitsSel" onchange="act('settings',{limits:this.value})">
+    <select id="limitsSel" onchange="act('settings',{limits:this.value});this.blur()">
      ${[['off','自由練習（不限紅）'],['practice','練習檯 100–10,000'],['mid','中場檯 500–50,000'],['high','高額檯 1,000–200,000']]
        .map(([v,n])=>`<option value="${v}" ${S.limits===v?'selected':''}>${n}</option>`).join('')}
     </select></div>
    <div style="display:flex;gap:6px;align-items:center;margin:6px 0"><span style="font-size:14px">電腦玩家：</span>
-    <select onchange="act('settings',{aiCount:+this.value})">
+    <select onchange="act('settings',{aiCount:+this.value});this.blur()">
      ${[0,1,2,3,4].map(n=>`<option value="${n}" ${S.aiCount===n?'selected':''}>${n} 人</option>`).join('')}
     </select></div>
-   <button class="menuitem" onclick="act('settings',{allowTopup:${!S.allowTopup}});closePanels()">${S.allowTopup?'關閉':'允許'}隊友自行加碼</button>
+   <button class="menuitem" onclick="act('settings',{allowTopup:${!S.allowTopup}})">${S.allowTopup?'關閉':'允許'}隊友自行加碼</button>
    <button class="menuitem" onclick="if(confirm('重置總局數與路單？')){act('reset');closePanels();}">重置總局數</button>
    ${S.players.filter(p=>!p.isAI&&p.id!==S.meId).map(p=>`
      <button class="menuitem" onclick="act('transfer',{targetId:'${p.id}'});closePanels()">轉房主給 ${esc(p.name)}</button>
      <button class="menuitem" onclick="act('kick',{targetId:'${p.id}'});closePanels()">踢出 ${esc(p.name)}</button>`).join('')}`:''}
    <button class="menuitem" onclick="leaveRoom()">離開房間</button>`;
+  lastMenuSig=menuSig();
+  if(_snap)restorePanelScroll(_snap);
 }
 function toggleRoad(){showRoad=!showRoad;localStorage.setItem('bac-road',showRoad?'1':'0');render();renderMenu();}
 async function leaveRoom(){await act('leave');localStorage.removeItem('bac-code');localStorage.removeItem('bac-token');location.reload();}
@@ -1713,8 +1810,7 @@ function showStats(){
   const X=i=>10+i/(Math.max(1,ptsArr.length-1))*(W-20);
   const Y=v=>H-12-(v-min)/Math.max(1,max-min)*(H-30);
   const path=ptsArr.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
-  $('infoTitle').textContent='統計與損益曲線（本房間）';
-  $('infoBody').innerHTML=`
+  setInfo('統計與損益曲線（本房間）',`
    <p style="font-size:13.5px">已結算 ${rows.length} 局 · 總下注 ${fmt(wagered)} · 累計損益
     <b style="color:${cum>=0?'#7dff9a':'#ff9d8a'}">${cum>=0?'+':''}${fmt(cum)}</b> · 贏局 ${wins}</p>
    <svg viewBox="0 0 ${W} ${H}" style="width:100%;background:rgba(0,0,0,.25);border-radius:10px">
@@ -1723,8 +1819,7 @@ function showStats(){
     <text x="12" y="16" fill="#ffe27a" font-size="12">最高 ${fmt(max)}</text>
     <text x="12" y="${H-4}" fill="#ff9d8a" font-size="12">最低 ${fmt(min)}</text>
    </svg>
-   <p style="font-size:12px;opacity:.85">手動調整籌碼不計入損益；曲線只計結算損益。</p>`;
-  openPanel('infoPanel');
+   <p style="font-size:12px;opacity:.85">手動調整籌碼不計入損益；曲線只計結算損益。</p>`);
 }
 const ACHIEVEMENTS=[
  ['first','初嚐勝果','第一次贏錢',x=>x.d.net>0],
@@ -1758,10 +1853,8 @@ function checkAchievements(h){
 function showAchievements(){
   const set=unlockedAchievements();
   const all=[...ACHIEVEMENTS.map(a=>[a[0],a[1],a[2]]),['ten','十局老手','完成 10 局'],['fifty','五十局常客','完成 50 局']];
-  $('infoTitle').textContent='成就';
-  $('infoBody').innerHTML='<table>'+all.map(([id,n,d])=>
-    `<tr><td>${set.has(id)?'🏆':'🔒'} ${n}</td><td style="text-align:left">${d}</td><td>${set.has(id)?'已解鎖':'未解鎖'}</td></tr>`).join('')+'</table>';
-  openPanel('infoPanel');
+  setInfo('成就','<table>'+all.map(([id,n,d])=>
+    `<tr><td>${set.has(id)?'🏆':'🔒'} ${n}</td><td style="text-align:left">${d}</td><td>${set.has(id)?'已解鎖':'未解鎖'}</td></tr>`).join('')+'</table>');
 }
 const TEMPLATES={
  flat:{name:'平注',seq:()=>[1]},
@@ -1771,8 +1864,7 @@ const TEMPLATES={
  fib:{name:'斐波那契',seq:()=>[1,1,2,3,5,8,13,21]},
 };
 function showTemplate(){
-  $('infoTitle').textContent='快速注碼法模板';
-  $('infoBody').innerHTML=`
+  setInfo('快速注碼法模板',`
    <p style="font-size:13px">啟用後每局自動依模板填注（可再手動修改）。注碼法只改變注額節奏，<b>不改變莊家優勢</b>。</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <select id="tplSel">${Object.entries(TEMPLATES).map(([k,v])=>`<option value="${k}" ${template&&template.key===k?'selected':''}>${v.name}</option>`).join('')}</select>
@@ -1781,8 +1873,7 @@ function showTemplate(){
     <input id="tplBase" type="number" value="${template?template.base:100}" style="width:110px" placeholder="基礎注">
    </div>
    <button class="menuitem" onclick="enableTemplate()">啟用模板</button>
-   <button class="menuitem" onclick="disableTemplate()">停用模板</button>`;
-  openPanel('infoPanel');
+   <button class="menuitem" onclick="disableTemplate()">停用模板</button>`);
 }
 function enableTemplate(){
   template={key:$('tplSel').value,name:TEMPLATES[$('tplSel').value].name,
